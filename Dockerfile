@@ -1,5 +1,5 @@
-# Base Alpine Linux based image with OpenJDK and Maven
-FROM maven:3-jdk-11
+# OpenJDK 11 and Maven (Ubuntu based)
+FROM maven:3-eclipse-temurin-11
 
 # Metadata
 LABEL maintainer="Nick Ruest <ruestn@gmail.com>"
@@ -8,7 +8,13 @@ LABEL website="http://archivesunleashed.org/"
 
 ## Build variables
 #######################
-ARG SPARK_VERSION=3.3.1
+# aut 2.x needs Apache Spark 3.5.x, built for Hadoop 3.
+ARG SPARK_VERSION=3.5.9
+
+# git and wget for the downloads below, python3 for PySpark.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git wget python3 \
+    && rm -rf /var/lib/apt/lists/*
 
 # Sample resources
 RUN git clone https://github.com/archivesunleashed/aut-resources.git
@@ -22,8 +28,10 @@ RUN git clone https://github.com/archivesunleashed/aut.git /aut \
 # Spark shell
 RUN mkdir /spark \
     && cd /tmp \
-    && wget -q "https://archive.apache.org/dist/spark/spark-$SPARK_VERSION/spark-$SPARK_VERSION-bin-hadoop2.tgz" \
-    && tar -xf "/tmp/spark-$SPARK_VERSION-bin-hadoop2.tgz" -C /spark --strip-components=1 \
-    && rm "/tmp/spark-$SPARK_VERSION-bin-hadoop2.tgz"
+    && wget -q "https://archive.apache.org/dist/spark/spark-$SPARK_VERSION/spark-$SPARK_VERSION-bin-hadoop3.tgz" \
+    && tar -xf "/tmp/spark-$SPARK_VERSION-bin-hadoop3.tgz" -C /spark --strip-components=1 \
+    && rm "/tmp/spark-$SPARK_VERSION-bin-hadoop3.tgz"
 
-CMD /spark/bin/spark-shell --jars /aut/target/aut-1.2.1-SNAPSHOT-fatjar.jar
+ENV PYSPARK_PYTHON=python3
+
+CMD /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar

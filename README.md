@@ -34,32 +34,32 @@ You can build and run this Docker image locally with the following steps:
 You can add any Spark flags to the build if you need too.
 
 ```
-docker run --rm -it aut /spark/bin/spark-shell --packages "io.archivesunleashed:aut:1.2.1-SNAPSHOT" --conf spark.network.timeout=100000000 --conf spark.executor.heartbeatInterval=6000s
+docker run --rm -it aut /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar --conf spark.network.timeout=100000000 --conf spark.executor.heartbeatInterval=6000s
+```
+
+To read from or write to S3 with `s3a://` paths, add Hadoop's S3A connector (see [Reading and Writing Data in S3](https://aut.docs.archivesunleashed.org/docs/aut-at-scale#reading-and-writing-data-in-s3)):
+
+```
+docker run --rm -it aut /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar --packages org.apache.hadoop:hadoop-aws:3.3.4
 ```
 
 Once the build finishes, you should see:
 
 ```bash
-WARNING: An illegal reflective access operation has occurred
-WARNING: Illegal reflective access by org.apache.spark.unsafe.Platform (file:/spark/jars/spark-unsafe_2.12-3.1.1.jar) to constructor java.nio.DirectByteBuffer(long,int)
-WARNING: Please consider reporting this to the maintainers of org.apache.spark.unsafe.Platform
-WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
-WARNING: All illegal access operations will be denied in a future release
-21/11/01 17:27:36 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+26/12/30 06:29:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
-Spark context Web UI available at http://5f477f5dcab5:4040
-Spark context available as 'sc' (master = local[*], app id = local-1635787667490).
+Spark context Web UI available at http://6c027055787e:4040
+Spark context available as 'sc' (master = local[*], app id = local-1798612190934).
 Spark session available as 'spark'.
 Welcome to
       ____              __
      / __/__  ___ _____/ /__
     _\ \/ _ \/ _ `/ __/  '_/
-   /___/ .__/\_,_/_/ /_/\_\   version 3.1.1
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.9
       /_/
          
-Using Scala version 2.12.10 (OpenJDK 64-Bit Server VM, Java 11.0.13)
+Using Scala version 2.12.18 (OpenJDK 64-Bit Server VM, Java 11.0.33.1)
 Type in expressions to have them evaluated.
 Type :help for more information.
 
@@ -73,34 +73,27 @@ It is also possible to start an interactive PySpark console. This requires speci
 To lauch an interactive PySpark console:
 
 ```
-docker run --rm -it aut /spark/bin/pyspark --py-files /aut/target/aut.zip --jars /aut/target/aut-1.2.1-SNAPSHOT-fatjar.jar
+docker run --rm -it aut /spark/bin/pyspark --py-files /aut/target/aut.zip --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar
 ```
 
 Once the build finishes you should see:
 
 ```bash
-Python 3.9.2 (default, Feb 28 2021, 17:03:44) 
-[GCC 10.2.1 20210110] on linux
+Python 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] on linux
 Type "help", "copyright", "credits" or "license" for more information.
-WARNING: An illegal reflective access operation has occurred
-WARNING: Illegal reflective access by org.apache.spark.unsafe.Platform (file:/spark/jars/spark-unsafe_2.12-3.1.1.jar) to constructor java.nio.DirectByteBuffer(long,int)
-WARNING: Please consider reporting this to the maintainers of org.apache.spark.unsafe.Platform
-WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations
-WARNING: All illegal access operations will be denied in a future release
-21/11/01 17:41:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
-Using Spark's default log4j profile: org/apache/spark/log4j-defaults.properties
+26/12/30 06:30:49 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
 Setting default log level to "WARN".
 To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
 Welcome to
       ____              __
      / __/__  ___ _____/ /__
     _\ \/ _ \/ _ `/ __/  '_/
-   /__ / .__/\_,_/_/ /_/\_\   version 3.1.1
+   /__ / .__/\_,_/_/ /_/\_\   version 3.5.9
       /_/
 
-Using Python version 3.9.2 (default, Feb 28 2021 17:03:44)
-Spark context Web UI available at http://d03127085be4:4040
-Spark context available as 'sc' (master = local[*], app id = local-1635788517329).
+Using Python version 3.14.4 (main, Aug 20 2026 10:41:58)
+Spark context Web UI available at http://1d2120675ee3:4040
+Spark context available as 'sc' (master = local[*], app id = local-1798612250510).
 SparkSession available as 'spark'.
 >>> 
 ```
@@ -129,20 +122,20 @@ RecordLoader.loadArchives("/aut-resources/Sample-Data/*.gz", sc).webgraph().show
 Press Ctrl+D in order to execute the script. You should then see the following:
 
 ```
-+--------------+--------------------+--------------------+------+               
-|    crawl_date|                 src|                dest|anchor|
-+--------------+--------------------+--------------------+------+
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-+--------------+--------------------+--------------------+------+
++--------------+--------------------+--------------------+--------------------+
+|    crawl_date|                 src|                dest|              anchor|
++--------------+--------------------+--------------------+--------------------+
+|20091218231727|http://www.equalv...|http://www.equalv...|         Equal Voice|
+|20091218231727|http://www.equalv...|http://www.equalv...|                HOME|
+|20091218231727|http://www.equalv...|http://www.equalv...|             ENGLISH|
+|20091218231727|http://www.equalv...|http://www.equalv...|              FRENCH|
+|20091218231727|http://www.equalv...|http://www.equalv...|                    |
+|20091218231727|http://www.equalv...|http://www.equalv...|       RSS SUBSCRIBE|
+|20091218231727|http://www.equalv...|http://www.equalv...|            About Us|
+|20091218231727|http://www.equalv...|http://www.equalv...|             Mission|
+|20091218231727|http://www.equalv...|http://www.equalv...|      Advisory Board|
+|20091218231727|http://www.equalv...|http://www.equalv...|Board of Director...|
++--------------+--------------------+--------------------+--------------------+
 only showing top 10 rows
 ```
 
@@ -162,20 +155,20 @@ WebArchive(sc, sqlContext, "/aut-resources/Sample-Data/*.gz").webgraph().show(10
 You should then see the following:
 
 ```
-+--------------+--------------------+--------------------+------+               
-|    crawl_date|                 src|                dest|anchor|
-+--------------+--------------------+--------------------+------+
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-|20060622205609|http://www.gca.ca...|http://www.gca.ca...|      |
-+--------------+--------------------+--------------------+------+
++--------------+--------------------+--------------------+--------------------+
+|    crawl_date|                 src|                dest|              anchor|
++--------------+--------------------+--------------------+--------------------+
+|20091218231727|http://www.equalv...|http://www.equalv...|         Equal Voice|
+|20091218231727|http://www.equalv...|http://www.equalv...|                HOME|
+|20091218231727|http://www.equalv...|http://www.equalv...|             ENGLISH|
+|20091218231727|http://www.equalv...|http://www.equalv...|              FRENCH|
+|20091218231727|http://www.equalv...|http://www.equalv...|                    |
+|20091218231727|http://www.equalv...|http://www.equalv...|       RSS SUBSCRIBE|
+|20091218231727|http://www.equalv...|http://www.equalv...|            About Us|
+|20091218231727|http://www.equalv...|http://www.equalv...|             Mission|
+|20091218231727|http://www.equalv...|http://www.equalv...|      Advisory Board|
+|20091218231727|http://www.equalv...|http://www.equalv...|Board of Director...|
++--------------+--------------------+--------------------+--------------------+
 only showing top 10 rows
 ```
 
