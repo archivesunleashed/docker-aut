@@ -10,6 +10,7 @@ LABEL website="http://archivesunleashed.org/"
 #######################
 # aut 2.x needs Apache Spark 3.5.x, built for Hadoop 3.
 ARG SPARK_VERSION=3.5.9
+ARG AUT_VERSION=2.0.0
 
 # git and wget for the downloads below, python3 for PySpark.
 RUN apt-get update \
@@ -20,10 +21,10 @@ RUN apt-get update \
 RUN git clone https://github.com/archivesunleashed/aut-resources.git
 
 # Archives Unleashed Toolkit
-RUN git clone https://github.com/archivesunleashed/aut.git /aut \
+RUN mkdir /aut \
     && cd /aut \
-    && export JAVA_OPTS=-Xmx512m \
-    && mvn clean install
+    && wget -q "https://github.com/archivesunleashed/aut/releases/download/aut-$AUT_VERSION/aut-$AUT_VERSION-fatjar.jar" \
+    && wget -q "https://github.com/archivesunleashed/aut/releases/download/aut-$AUT_VERSION/aut-$AUT_VERSION.zip"
 
 # Spark shell
 RUN mkdir /spark \
@@ -34,4 +35,4 @@ RUN mkdir /spark \
 
 ENV PYSPARK_PYTHON=python3
 
-CMD /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar
+CMD /spark/bin/spark-shell --jars /aut/aut-2.0.0-fatjar.jar
