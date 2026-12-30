@@ -34,7 +34,13 @@ You can build and run this Docker image locally with the following steps:
 You can add any Spark flags to the build if you need too.
 
 ```
-docker run --rm -it aut /spark/bin/spark-shell --packages "io.archivesunleashed:aut:1.2.1-SNAPSHOT" --conf spark.network.timeout=100000000 --conf spark.executor.heartbeatInterval=6000s
+docker run --rm -it aut /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar --conf spark.network.timeout=100000000 --conf spark.executor.heartbeatInterval=6000s
+```
+
+To read from or write to S3 with `s3a://` paths, add Hadoop's S3A connector (see [Reading and Writing Data in S3](https://aut.docs.archivesunleashed.org/docs/aut-at-scale#reading-and-writing-data-in-s3)):
+
+```
+docker run --rm -it aut /spark/bin/spark-shell --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar --packages org.apache.hadoop:hadoop-aws:3.3.4
 ```
 
 Once the build finishes, you should see:
@@ -73,7 +79,7 @@ It is also possible to start an interactive PySpark console. This requires speci
 To lauch an interactive PySpark console:
 
 ```
-docker run --rm -it aut /spark/bin/pyspark --py-files /aut/target/aut.zip --jars /aut/target/aut-1.2.1-SNAPSHOT-fatjar.jar
+docker run --rm -it aut /spark/bin/pyspark --py-files /aut/target/aut.zip --jars /aut/target/aut-2.0.1-SNAPSHOT-fatjar.jar
 ```
 
 Once the build finishes you should see:
